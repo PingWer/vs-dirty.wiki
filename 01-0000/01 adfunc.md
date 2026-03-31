@@ -14,18 +14,18 @@ def mini_BM3D(
 ) -> vs.VideoNode:
 ```
 ### Purpose
-This wrapper for BM3D was built to have an easy and straightforward way to make the filterchain work in any condition (with any cpu and gpu), with some added benefits as the CBM3D automatic handling.
+This wrapper for BM3D was built to have an easy and straightforward way to make the filterchain work in any condition (with any cpu and gpu), with some added benefits as the CBM3D automatic handling.  
 CBM3D is done by downscaling the luma (that would be filtered separately), making it a YUV444 on the native resolution of the chroma.
 
 ### Parameters
-- **`clip`**:
-- **`planes`**:
-- **`profile`**:
-- **`accel`**:
-- **`ref`**:
-- **`dither`**:
-- **`fast`**:
-- **`kwargs`**:
+- **`clip`**: Input clip can be Grayscale, YUV or RGB. The internal bitdepth is 32bit, but the output will be the same as the input.
+- **`planes`**: Planes to process. If chroma is included then CBM3D will be activated. Defaults to all planes.
+- **`profile`**: Three profiles are built in: "FAST", "LC", "HIGH". Those are the same specified in the docs of BM3DCUDA. The main difference is speed and precision, "LC" stands for Low Complexity, but it's more precise than "fast", it's our defaults because it's an optimal speed/precision balance in our tests. "FLATMASK" is a custom profile not intended for normal denoising.
+- **`accel`**: This optional parameter is made for debugging or particular necessities. You can specify which accelerator to use. Accepted values are: "cuda_rtc", "cuda", "hip", "cpu", "auto". CPU option includes an automatic switch to ARM NEON if detected.
+- **`ref`**: Reference clip for BM3D, as the clip, it will be converted internally at 32bit.
+- **`dither`**: As the clip will be converted back to the original bitdepth, you may want to specify the dithering to apply, accepted values are those from vstools.DitherType. If you want to skip this entire process, you should upsample to 32bit the source before calling mini_bm3d.
+- **`fast`**: Exposed parameter to enable/disable CPU+GPU simultaneous denoising. As this is very heavy on pcie bandwidth, it's not reccomended for long filterchains. Make a benchmark with the full chain before setting this to True.
+- **`kwargs`**: any accepted value by BM3Dv2 can be injected here.
 
 
 ## `adenoise`
