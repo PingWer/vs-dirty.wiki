@@ -49,21 +49,43 @@ def default(
 This function must be called through the adenoise class, for example: `adenoise.default(clip)`.
 
 ### Purpose
+This filter was created with the aim of removing scan noise and grain from film scans.  
+This wrapper was the first of all. While we were trying to solve the problem as much as possible, we found ourselves faced with a 50+ line wrapper. So we decided to make it public.
+A long time passed between this decision and the current release, as we wanted to make sure we'd considered every niche case and had solid presets.  
+This wrapper uses multiple denoisers (mc_degrain, bm3d, nlmeans, artcnn_jpeg) whose strength is modulated by numerous masks (all customized by us and usable via the admask module).
+Luma and chroma are managed separately, and the transitions can be verified using the masks. In fact, this filter can have two video outputs: one with the selected mask and one with the denoised video.
 
+### Denoise process
+
+default + chroma_masking:
+1. Generation of the first luma_mask
+2. mc_degrain on all planes
+3. Generation of the flat_mask
+4. Weigthed merge of luma_mask and flat_mask
+5. Luma bm3d with mc_degrain used as the source
+6. Luma denoise strength modulated by masks
+7. Chroma denoise with mc_degrain used as the ref
+8. Luma_mask on chroma clip
+9. Chroma strength modulated by mask
+10. Final clip composed.
 
 ### Parameters
-- **`clip`**:
-- **`thsad`**:
-- **`tr`**:
-- **`sigma`**:
-- **`luma_mask_weaken`**:
-- **`luma_mask_thr`**:
-- **`chroma_denoise`**:
-- **`precision`**:
-- **`chroma_masking`**:
-- **`show_mask`**:
-- **`luma_over_texture`**:
-- **`kwargs_flatmask`**:
+- **`clip`**: Input clip can be YUV or RGB. The internal bitdepth is 16bit, but the output will be the same as the input. If you want to skip this process, you should upsample to 16bit the source before calling adenoise.
+- **`thsad`**: Parameter that will be passed to mc_degrain, reccomended values are 300-800, higher values will increase the number of blocks denoised. We also added a mfilter to mc_degrain, so if a block isn't touched by mc_degrain averaging, then it will be denoised by bm3d fast.
+- **`tr`**: Temporal Radius. For each processed frame, (tr * 2 + 1) frames will be requested for processing of all denoisers (it represents the number of frames before and after the current one that will be analyzed). Reccomended values are 2-3. Higher values will slow down everything.
+- **`sigma`**: Strength of the luma bm3d. This value can be much higher than what you usually set with bm3d alone, because the strength will be modulated after by the masks. Reccomended values: 3-6.
+- **`luma_mask_weaken`**: Controls how much dark spots should be denoised. Lower values mean stronger overall denoise. As the name says, it's applied to the luma_mask alone. Recommended values: 0.6-0.9.
+- **`luma_mask_thr`**: Threshold that determines what is considered bright and what is dark in the luma mask. As the name says, it's applied to the luma_mask alone. Recommended values: 0.15-0.25.
+- **`chroma_denoise`**: Denoiser strength and type for chroma. NLMeans/CBM3D/ArtCNN. Reccomended strength values: 0.5-2. If not given, 1.0 is used (or 0.8 for ArtCNN). When using ArtCNN, the strength is a Merge value between the denoised chroma and original chroma for detail retention, only values between 0 and 1 are accepted. Accepted denoiser types: "nlm", "cbm3d", "artcnn". If not given, nlm is used.
+- **`precision`**: If True, a flat mask is created to enhance the denoise strenght on flat areas avoiding textured area (95% accuracy). This is strongly recommended for 2D animation, less for 3D.
+- **`fast`**: If True, uses a 3x faster version of flatmask (85% accuracy). Default: True.
+- **`chroma_masking`**: This apply a luma mask to chroma denoise, if activated, you should be able to increase the chroma denoise strength without losing details.
+- **`show_mask`**: 1 = Show the first luma mask, 2 = Show the textured luma mask, 3 = Show the complete luma mask, 4 = Show the Chroma U Plane mask (if chroma_masking = True), 5 = Show the Chroma V Plane mask (if chroma_masking = True). Any other value returns the denoised clip.
+- **`luma_over_texture`**: Weight for the luma mask in precision mode. Lower value means more importance to textured areas, higher value means more importance to luma levels. Accepted values: 0.0-1.0.
+- **`kwargs_flatmask`**: Additional arguments for flatmask creation. dict values (check hd_flatmask for more info):  
+    **sigma1**: This value should be decided based on the details level of the clip and how much grain and noise is present. Usually 1 for really textured clip, 2-3 for a normal clip, 4-5 for a clip with strong noise or grain. By default sigma1 is sigma+1.  
+    **texture_strength**: Texture strength for mask (0-inf). Values above 1 decrese the strength of the texture in the mask, lower values increase it. The max value is theoretical infinite, but there is no gain after some point.  
+    **edges_strength**: Edges strength for mask (0-1). Basic multiplier for edges strength.
 
 
 ## `auto_deblock`
