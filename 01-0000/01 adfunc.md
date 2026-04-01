@@ -57,7 +57,7 @@ Luma and chroma are managed separately, and the transitions can be verified usin
 
 ### Denoise process
 
-default + chroma_masking:
+default + chroma_masking (step 8 and 9):
 1. Generation of the first luma_mask
 2. mc_degrain on all planes
 3. Generation of the flat_mask
@@ -68,6 +68,20 @@ default + chroma_masking:
 8. Luma_mask on chroma clip
 9. Chroma strength modulated by mask
 10. Final clip composed.
+
+### Preset reccomended usage
+
+`scan8mm`: Removing grain and chroma noise from scan of films made before 1970, or badly made after.
+
+`scan16mm`: Removing grain from scan of films badly compressed (like DVD or H264 BD).
+
+`scan35mm`: Removing noise from HQ scan or digital heavy noise.
+
+`scan65mm`: Light denoise useful for digital grain, the major difference between this and digital preset is the usage of mc_degrain.
+
+`digital`: Highly customizable without mc_degrain, the default parameters are only for reference and should be changed on a per-anime basis.
+
+`default`: Something between scan16mm and scan35mm.
 
 ### Parameters
 - **`clip`**: Input clip can be YUV or RGB. The internal bitdepth is 16bit, but the output will be the same as the input. If you want to skip this process, you should upsample to 16bit the source before calling adenoise.
