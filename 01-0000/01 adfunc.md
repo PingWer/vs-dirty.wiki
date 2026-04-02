@@ -116,16 +116,16 @@ def auto_deblock(
 ```
 
 ### Purpose
-
+While searching for a deblocker, I came across a repository that hasn't been updated (at least when I checked), so I tried to figure out how it worked and modified it with more modern systems. The most useful change is to change the luma average-based frameeval to a luma mask-based strength mask, like the rest of our filters.
 
 ### Parameters
-- **`clip`**:
-- **`planes`**:
-- **`sigma`**:
-- **`tbsize`**:
-- **`luma_mask_strength`**:
-- **`pre`**:
-- **`mask_type`**:
+- **`clip`**: Only YUV is supported. The internal bitdepth is 16bit, but the output will be the same as the input. If you want to skip this process, you should upsample to 16bit the source before calling auto_deblock.
+- **`planes`**: Planes to process. Defaults to all planes.
+- **`sigma`**: Sigma value for dfttest deblock.
+- **`tbsize`**: Length of the temporal dimension (i.e. number of frames).
+- **`luma_mask_strength`**: Mask strength multiplier. Lower values mean stronger overall deblock.
+- **`pre`**: If True, applies a preliminary deblocking with `vsdenoise.deblock_qed`.
+- **`mask_type`**: luma_mask type to use. 0 is `admask.luma_mask`, 1 is `admask.luma_mask_man`, 2 is `admask.luma_mask_ping`. They have a different approach.
 
 ## `msaa2x`
 ```py
@@ -143,15 +143,15 @@ def msaa2x(
 ```
 
 ### Purpose
-
+While studying how antialiasers worked on Vapoursynth, I realized there were no applications for MSAA like in video games or 3D rendering. This technology involves rendering the corners of 3D elements at double or quadruple their native resolution, then downscaling them. We don't have this option for video, but with supersample AI we can simulate it by applying the upscale and downscale results only to the edges of the image, using an edgemask.
 
 ### Parameters
-- **`clip`**:
-- **`ref`**:
-- **`mask`**:
-- **`edgemask`**:
-- **`sigma`**:
-- **`thr`**:
-- **`strength`**:
-- **`planes`**:
-- **`kwargs`**:
+- **`clip`**: Input clip can be YUV or Grayscale.
+- **`ref`**: Reference clip used to create the edgemask (should be a denoised clip). If None, clip will be used and will be denoised with adenoise.digital to prevent edge detail loss, but remove grain and noise.
+- **`mask`**: If True will return the mask used.
+- **`edgemask`**: Pre-computed edgemask. If None, it will be computed internally.
+- **`sigma`**: Sigma used for edge fixing during antialiasing (remove dirty spots and blocking) only if ref is None.
+- **`thr`**: Threshold used for Binarize the clip, only 0-1 value area allowed. If None, no Binarize will be applied.
+- **`strength`**: Strength of the final merge between the original clip and the upscaled clip. 0-1 values accepted. If the antialiasing is too strong you can set this to 0.5.
+- **`planes`**: Planes to process. Defaults to luma plane (Y).
+- **`kwargs`**: Accepts advanced_edgemask arguments. This is used to make fine tuning of the internal edgemask, it's useless if you use edgemask parameter.
