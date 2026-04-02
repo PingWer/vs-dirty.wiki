@@ -1,4 +1,8 @@
-# 01 adfunc module
+# 1. adfunc module
+
+There are 4 functions in the adfunc module, this is the main module and is dependent on other modules.  
+Below are explanations of these functions, with help for their use.
+
 
 ## `mini_bm3d`
 ```py
@@ -27,6 +31,7 @@ CBM3D is done by downscaling the luma (that would be filtered separately), makin
 - **`fast`**: Exposed parameter to enable/disable CPU+GPU simultaneous denoising. As this is very heavy on pcie bandwidth, it's not reccomended for long filterchains. Make a benchmark with the full chain before setting this to True.
 - **`kwargs`**: any accepted value by BM3Dv2 can be injected here.
 
+<br>
 
 ## `adenoise`
 ```py
@@ -101,6 +106,7 @@ default + chroma_masking (step 8 and 9):
     **texture_strength**: Texture strength for mask (0-inf). Values above 1 decrese the strength of the texture in the mask, lower values increase it. The max value is theoretical infinite, but there is no gain after some point.  
     **edges_strength**: Edges strength for mask (0-1). Basic multiplier for edges strength.
 
+<br>
 
 ## `auto_deblock`
 ```py
@@ -126,6 +132,8 @@ While searching for a deblocker, I came across a repository that hasn't been upd
 - **`luma_mask_strength`**: Mask strength multiplier. Lower values mean stronger overall deblock.
 - **`pre`**: If True, applies a preliminary deblocking with `vsdenoise.deblock_qed`.
 - **`mask_type`**: luma_mask type to use. 0 is `admask.luma_mask`, 1 is `admask.luma_mask_man`, 2 is `admask.luma_mask_ping`. They have a different approach.
+
+<br>
 
 ## `msaa2x`
 ```py
